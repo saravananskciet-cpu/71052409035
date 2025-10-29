@@ -1,0 +1,231 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct Feedback {
+    int studentID;
+    char courseCode[20];
+    int rating; // 1–5
+    char comments[100];
+    struct Feedback *next;
+} Feedback;
+
+// Function prototypes
+Feedback* addFeedback(Feedback *head);
+void displayFeedback(Feedback *head);
+void searchByCourse(Feedback *head, char *courseCode);
+void searchByStudent(Feedback *head, int studentID);
+void averageRatingPerCourse(Feedback *head, char *courseCode);
+Feedback* reverseFeedback(Feedback *head);
+Feedback* cloneFeedback(Feedback *head);
+
+// Function to create and add a new feedback node
+Feedback* addFeedback(Feedback *head) {
+    Feedback newNode = (Feedback) malloc(sizeof(Feedback));
+    if (!newNode) {
+        printf("Memory allocation failed!\n");
+        return head;
+    }
+
+    printf("Enter Student ID: ");
+    scanf("%d", &newNode->studentID);
+    printf("Enter Course Code: ");
+    scanf("%s", newNode->courseCode);
+    printf("Enter Feedback Rating (1-5): ");
+    scanf("%d", &newNode->rating);
+    getchar(); // Clear newline
+    printf("Enter Comments: ");
+    fgets(newNode->comments, sizeof(newNode->comments), stdin);
+    newNode->comments[strcspn(newNode->comments, "\n")] = '\0';
+
+    newNode->next = NULL;
+
+    if (head == NULL) {
+        head = newNode;
+    } else {
+        Feedback *temp = head;
+        while (temp->next != NULL)
+            temp = temp->next;
+        temp->next = newNode;
+    }
+
+    printf("Feedback added successfully!\n");
+    return head;
+}
+
+// Display all feedbacks
+void displayFeedback(Feedback *head) {
+    if (head == NULL) {
+        printf("No feedback records found.\n");
+        return;
+    }
+
+    Feedback *temp = head;
+    printf("\n--- All Feedback Records ---\n");
+    while (temp != NULL) {
+        printf("Student ID: %d\n", temp->studentID);
+        printf("Course Code: %s\n", temp->courseCode);
+        printf("Rating: %d\n", temp->rating);
+        printf("Comments: %s\n", temp->comments);
+        printf("----------------------------\n");
+        temp = temp->next;
+    }
+}
+
+// Search feedback by course code
+void searchByCourse(Feedback *head, char *courseCode) {
+    Feedback *temp = head;
+    int found = 0;
+
+    printf("\nFeedback for Course %s:\n", courseCode);
+    while (temp != NULL) {
+        if (strcmp(temp->courseCode, courseCode) == 0) {
+            printf("Student ID: %d | Rating: %d | Comments: %s\n", 
+                    temp->studentID, temp->rating, temp->comments);
+            found = 1;
+        }
+        temp = temp->next;
+    }
+
+    if (!found)
+        printf("No feedback found for this course.\n");
+}
+
+// Search feedback by student ID
+void searchByStudent(Feedback *head, int studentID) {
+    Feedback *temp = head;
+    int found = 0;
+
+    printf("\nFeedback by Student %d:\n", studentID);
+    while (temp != NULL) {
+        if (temp->studentID == studentID) {
+            printf("Course: %s | Rating: %d | Comments: %s\n", 
+                    temp->courseCode, temp->rating, temp->comments);
+            found = 1;
+        }
+        temp = temp->next;
+    }
+
+    if (!found)
+        printf("No feedback found for this student.\n");
+}
+
+// Calculate average feedback per course
+void averageRatingPerCourse(Feedback *head, char *courseCode) {
+    Feedback *temp = head;
+    int count = 0, sum = 0;
+
+    while (temp != NULL) {
+        if (strcmp(temp->courseCode, courseCode) == 0) {
+            sum += temp->rating;
+            count++;
+        }
+        temp = temp->next;
+    }
+
+    if (count == 0)
+        printf("No feedback found for course %s.\n", courseCode);
+    else
+        printf("Average rating for course %s: %.2f\n", courseCode, (float)sum / count);
+}
+
+// Reverse the feedback list
+Feedback* reverseFeedback(Feedback *head) {
+    Feedback *prev = NULL, *current = head, *next = NULL;
+
+    while (current != NULL) {
+        next = current->next;
+        current->next = prev;
+        prev = current;
+        current = next;
+    }
+
+    printf("Feedback list reversed successfully!\n");
+    return prev;
+}
+
+// Clone feedback list for reporting
+Feedback* cloneFeedback(Feedback *head) {
+    if (head == NULL) return NULL;
+
+    Feedback *cloneHead = NULL, *cloneTail = NULL;
+    Feedback *temp = head;
+
+    while (temp != NULL) {
+        Feedback newNode = (Feedback) malloc(sizeof(Feedback));
+        *newNode = *temp; // Copy entire struct
+        newNode->next = NULL;
+
+        if (cloneHead == NULL) {
+            cloneHead = cloneTail = newNode;
+        } else {
+            cloneTail->next = newNode;
+            cloneTail = newNode;
+        }
+        temp = temp->next;
+    }
+
+    printf("Feedback data cloned successfully for reporting.\n");
+    return cloneHead;
+}
+
+// Main function
+int main() {
+    Feedback *head = NULL, *clonedList = NULL;
+    int choice, studentID;
+    char courseCode[20];
+
+    do {
+        printf("\n=== Student Feedback Tracking System ===\n");
+        printf("1. Add New Feedback\n");
+        printf("2. Display All Feedback\n");
+        printf("3. Search Feedback by Course\n");
+        printf("4. Search Feedback by Student\n");
+        printf("5. Calculate Average Feedback per Course\n");
+        printf("6. Reverse Feedback Display\n");
+        printf("7. Clone Feedback Data for Reporting\n");
+        printf("8. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1:
+                head = addFeedback(head);
+                break;
+            case 2:
+                displayFeedback(head);
+                break;
+            case 3:
+                printf("Enter Course Code: ");
+                scanf("%s", courseCode);
+                searchByCourse(head, courseCode);
+                break;
+            case 4:
+                printf("Enter Student ID: ");
+                scanf("%d", &studentID);
+                searchByStudent(head, studentID);
+                break;
+            case 5:
+                printf("Enter Course Code: ");
+                scanf("%s", courseCode);
+                averageRatingPerCourse(head, courseCode);
+                break;
+            case 6:
+                head = reverseFeedback(head);
+                break;
+            case 7:
+                clonedList = cloneFeedback(head);
+                printf("Displaying cloned feedback data:\n");
+                displayFeedback(clonedList);
+                break;
+            case 8:
+                printf("Exiting system. Goodbye!\n");
+                break;
+            default:
+                printf("Invalid choice. Try again.\n");
+        }
+
+    } while (choice != 8);
+
+    return 0;
+}
